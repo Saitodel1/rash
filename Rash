@@ -1,0 +1,564 @@
+import { useState } from "react";
+
+const icons = {
+  cart:     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>,
+  search:   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+  user:     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+  delivery: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>,
+  star:     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+  drop:     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>,
+  shield:   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>,
+  card:     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>,
+  pin:      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>,
+  leaf:     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M11 20A7 7 0 014 13c0-5 3-7 7-7 1 0 3.5.5 5 2s2.5 4 2.5 6c0 2.5-2 4.5-5 5z"/><path d="M4 13c4 0 7-3 8-7"/></svg>,
+  sun:      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>,
+  moon:     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>,
+};
+
+const GOLD = "#C4913A";
+
+const FEATURE_ROWS = [
+  [
+    { icon: icons.cart,     ru:"Корзина",    ky:"Себет" },
+    { icon: icons.search,   ru:"Поиск",      ky:"Издөө" },
+    { icon: icons.user,     ru:"Профиль",    ky:"Профиль" },
+    { icon: icons.delivery, ru:"Доставка",   ky:"Жеткирүү" },
+    { icon: icons.star,     ru:"Качество",   ky:"Сапат" },
+  ],
+  [
+    { icon: icons.drop,   ru:"Сыворотка",  ky:"Сыворотка" },
+    { icon: icons.shield, ru:"Сертификат", ky:"Сертификат" },
+    { icon: icons.card,   ru:"Оплата",     ky:"Төлөм" },
+    { icon: icons.pin,    ru:"Бишкек",     ky:"Бишкек" },
+    { icon: icons.leaf,   ru:"Натур.",     ky:"Табигый" },
+  ],
+];
+
+const PRODUCTS = [
+  { id:1,  brand:"Dr.Rashel", ru:"Сыворотка Витамин C & Ниацинамид",    ky:"Витамин C сыворотка",        price:890,  old:1190, badge:"-25%", img:"https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=500&q=80&fit=crop", day:true  },
+  { id:2,  brand:"Dr.Rashel", ru:"Крем-лифтинг с Коллагеном",           ky:"Коллаген лифтинг крем",      price:1100, old:1450, badge:"-24%", img:"https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=500&q=80&fit=crop", day:true  },
+  { id:3,  brand:"Estelin",   ru:"Дневной увлажняющий SPF 50",           ky:"Күндүзгү SPF 50 крем",       price:750,  old:null, badge:"NEW",  img:"https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=500&q=80&fit=crop", day:true  },
+  { id:4,  brand:"Estelin",   ru:"BB-крем выравнивающий SPF 30",         ky:"SPF 30 BB-крем",             price:680,  old:850,  badge:"-20%", img:"https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=500&q=80&fit=crop", day:true  },
+  { id:5,  brand:"Dr.Rashel", ru:"Ночной крем с Ретинолом",              ky:"Ретинол түнкү крем",         price:990,  old:1290, badge:"-23%", img:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=500&q=80&fit=crop", day:false },
+  { id:6,  brand:"Dr.Rashel", ru:"Ночная маска с Гиалуроном",            ky:"Гиалурон түнкү маска",       price:780,  old:950,  badge:"-18%", img:"https://images.unsplash.com/photo-1570194065650-d99fb4a38a8b?w=500&q=80&fit=crop", day:false },
+  { id:7,  brand:"Estelin",   ru:"Ночная сыворотка Коллаген+",           ky:"Коллаген+ түнкү сыворотка",  price:960,  old:null, badge:"Хит",  img:"https://images.unsplash.com/photo-1601049541271-f4ba7a0ebd7b?w=500&q=80&fit=crop", day:false },
+  { id:8,  brand:"Estelin",   ru:"Пилинг-гель ночного обновления",       ky:"Түнкү жаңыртуу пилинг",     price:450,  old:590,  badge:"-24%", img:"https://images.unsplash.com/photo-1612817288484-6f916006741a?w=500&q=80&fit=crop", day:false },
+];
+
+const CATS = [
+  { icon: icons.drop,   ru:"Сыворотки",       ky:"Сыворотка",        n:"85+"  },
+  { icon: icons.star,   ru:"Кремы для лица",  ky:"Жүз кремдери",     n:"120+" },
+  { icon: icons.search, ru:"Очищение",        ky:"Тазалоо",          n:"60+"  },
+  { icon: icons.leaf,   ru:"Маски",           ky:"Маскалар",         n:"50+"  },
+  { icon: icons.shield, ru:"Уход за глазами", ky:"Көз күтүмү",       n:"30+"  },
+  { icon: icons.sun,    ru:"Защита SPF",      ky:"Күн коргоо",       n:"40+"  },
+];
+
+// ── Liquid Glass Icon Button ──────────────────────────────────────────────────
+function GlassBtn({ icon, label, isDay }) {
+  const [hov, setHov] = useState(false);
+  return (
+    <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:10, cursor:"pointer" }}
+      onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}>
+      <div style={{
+        width:72, height:72, borderRadius:18,
+        background: isDay
+          ? hov ? "rgba(196,145,58,0.18)" : "rgba(196,145,58,0.07)"
+          : hov ? "rgba(196,145,58,0.22)" : "rgba(196,145,58,0.06)",
+        border: `0.5px solid rgba(196,145,58,${hov ? 0.72 : 0.32})`,
+        display:"flex", alignItems:"center", justifyContent:"center",
+        position:"relative", overflow:"hidden",
+        transform: hov ? "translateY(-3px)" : "translateY(0)",
+        transition:"all 0.3s ease",
+        boxShadow: hov
+          ? isDay
+            ? "0 10px 28px rgba(196,145,58,0.22)"
+            : "0 0 28px rgba(196,145,58,0.22), inset 0 0 18px rgba(196,145,58,0.07)"
+          : isDay
+            ? "0 2px 8px rgba(196,145,58,0.08)"
+            : "inset 0 0 10px rgba(196,145,58,0.04)",
+      }}>
+        <div style={{
+          position:"absolute", top:0, left:0, right:0, height:"45%",
+          background: `linear-gradient(180deg, ${isDay ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.09)"} 0%, transparent 100%)`,
+          borderRadius:"18px 18px 0 0", pointerEvents:"none",
+        }}/>
+        <div style={{ color: GOLD, filter: hov ? "drop-shadow(0 0 7px rgba(196,145,58,0.65))" : "none", transition:"filter 0.3s", position:"relative", zIndex:1 }}>
+          {icon}
+        </div>
+      </div>
+      <span style={{ fontSize:10, letterSpacing:2.5, textTransform:"uppercase", color: isDay ? "rgba(120,85,20,0.65)" : "rgba(196,145,58,0.6)", fontWeight:400 }}>
+        {label}
+      </span>
+    </div>
+  );
+}
+
+// ── Product Card ──────────────────────────────────────────────────────────────
+function PCard({ p, isDay, lang, onAdd }) {
+  const [hov, setHov] = useState(false);
+  const [fav, setFav] = useState(false);
+  const [added, setAdded] = useState(false);
+  return (
+    <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+      style={{
+        background: isDay ? (hov ? "#EDE8D4" : "#F0EBD6") : (hov ? "#1A1508" : "#130F0A"),
+        border: `1px solid rgba(196,145,58,${hov ? 0.55 : 0.18})`,
+        borderRadius:16, overflow:"hidden", cursor:"pointer",
+        transform: hov ? "translateY(-7px)" : "translateY(0)",
+        boxShadow: hov ? (isDay ? "0 22px 55px rgba(196,145,58,0.18)" : "0 22px 55px rgba(0,0,0,0.65), 0 0 30px rgba(196,145,58,0.07)") : "none",
+        transition:"all 0.35s ease",
+      }}>
+      <div style={{ position:"relative", aspectRatio:"1", overflow:"hidden", background: isDay ? "#E8E0C4" : "#0D0905" }}>
+        <img src={p.img} alt={p.ru}
+          style={{ width:"100%", height:"100%", objectFit:"cover", transition:"transform 0.55s ease", transform: hov ? "scale(1.07)" : "scale(1)" }}/>
+        <div style={{ position:"absolute", inset:0, background: isDay ? "linear-gradient(to top, rgba(240,228,196,0.45) 0%, transparent 55%)" : "linear-gradient(to top, rgba(10,7,4,0.55) 0%, transparent 55%)" }}/>
+        {p.badge && (
+          <div style={{ position:"absolute", top:12, left:12, background:"linear-gradient(135deg,#C4913A,#A07626)", color:"#09070A", fontSize:10, padding:"4px 10px", borderRadius:4, letterSpacing:1.5, fontWeight:700 }}>
+            {p.badge}
+          </div>
+        )}
+        <button onClick={e => { e.stopPropagation(); setFav(f => !f); }}
+          style={{ position:"absolute", top:12, right:12, width:34, height:34, borderRadius:"50%", background:"rgba(196,145,58,0.12)", border:`0.5px solid rgba(196,145,58,${fav ? 0.85 : 0.35})`, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", backdropFilter:"blur(8px)", transition:"all 0.2s" }}>
+          <svg viewBox="0 0 24 24" fill={fav ? GOLD : "none"} stroke={GOLD} strokeWidth="1.4" width="16" height="16">
+            <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+          </svg>
+        </button>
+      </div>
+      <div style={{ padding:"18px 18px 20px" }}>
+        <div style={{ fontSize:9, letterSpacing:3, textTransform:"uppercase", color: GOLD, marginBottom:5, fontWeight:600, opacity:0.8 }}>{p.brand}</div>
+        <div style={{ fontFamily:"Georgia,serif", fontSize:15, color: isDay ? "#1A1208" : "#F2EDE4", marginBottom: lang==="ky" ? 2 : 0, lineHeight:1.4 }}>{p.ru}</div>
+        {lang === "ky" && <div style={{ fontSize:11, color: isDay ? "#8A7040" : "#7A6030", fontStyle:"italic", marginBottom:10, lineHeight:1.3 }}>{p.ky}</div>}
+        <div style={{ height:"0.5px", background:`linear-gradient(90deg,${GOLD}45,transparent)`, margin:"12px 0" }}/>
+        <div style={{ display:"flex", alignItems:"baseline", gap:10, marginBottom:14 }}>
+          <span style={{ fontFamily:"Georgia,serif", fontSize:20, color: GOLD }}>{p.price} сом</span>
+          {p.old && <span style={{ fontSize:12, color: isDay ? "#AFA080" : "#5A4820", textDecoration:"line-through" }}>{p.old}</span>}
+        </div>
+        <button onClick={e => { e.stopPropagation(); setAdded(true); onAdd(p); setTimeout(() => setAdded(false), 1400); }}
+          style={{ width:"100%", padding:"11px 0", background: added ? "linear-gradient(135deg,#3A8035,#276020)" : "linear-gradient(135deg,#C4913A,#A07626)", color: added ? "#fff" : "#09070A", border:"none", borderRadius:8, fontSize:10, letterSpacing:2, textTransform:"uppercase", cursor:"pointer", fontWeight:700, fontFamily:"inherit", transition:"all 0.3s", boxShadow: added ? "0 4px 16px rgba(58,128,53,0.3)" : "0 4px 16px rgba(196,145,58,0.25)" }}>
+          {added ? "✓ " + (lang === "ky" ? "Кошулду" : "Добавлено") : (lang === "ky" ? "Себетке" : "В корзину")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Category Card ─────────────────────────────────────────────────────────────
+function CatCard({ cat, isDay, lang }) {
+  const [hov, setHov] = useState(false);
+  return (
+    <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
+      style={{
+        background: isDay ? (hov ? "rgba(196,145,58,0.13)" : "rgba(196,145,58,0.05)") : (hov ? "rgba(196,145,58,0.15)" : "rgba(196,145,58,0.05)"),
+        border: `0.5px solid rgba(196,145,58,${hov ? 0.65 : 0.22})`,
+        borderRadius:14, padding:"24px 18px", cursor:"pointer", textAlign:"center",
+        transform: hov ? "translateY(-4px)" : "translateY(0)",
+        transition:"all 0.3s",
+        boxShadow: hov ? (isDay ? "0 14px 32px rgba(196,145,58,0.14)" : "0 14px 32px rgba(0,0,0,0.45)") : "none",
+      }}>
+      <div style={{ color: GOLD, marginBottom:14, display:"flex", justifyContent:"center", filter: hov ? "drop-shadow(0 0 9px rgba(196,145,58,0.55))" : "none", transition:"filter 0.3s" }}>
+        {cat.icon}
+      </div>
+      <div style={{ fontFamily:"Georgia,serif", fontSize:14, color: isDay ? "#1A1208" : "#F2EDE4", marginBottom:4 }}>
+        {lang === "ky" ? cat.ky : cat.ru}
+      </div>
+      <div style={{ fontSize:10, color:`rgba(196,145,58,0.6)`, letterSpacing:1 }}>{cat.n} {lang === "ky" ? "товар" : "товаров"}</div>
+    </div>
+  );
+}
+
+// ── Section Header ────────────────────────────────────────────────────────────
+function SectionHead({ title, sub, textPri, textSec, textMut }) {
+  return (
+    <div style={{ textAlign:"center", marginBottom:48 }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:16, marginBottom:14 }}>
+        <div style={{ flex:1, maxWidth:100, height:"0.5px", background:`linear-gradient(to right,transparent,${GOLD}55)` }}/>
+        <span style={{ fontSize:9, letterSpacing:3.5, textTransform:"uppercase", color: textMut }}>Dr.Rashel</span>
+        <div style={{ flex:1, maxWidth:100, height:"0.5px", background:`linear-gradient(to left,transparent,${GOLD}55)` }}/>
+      </div>
+      <h2 style={{ fontFamily:"Georgia,serif", fontSize:36, fontWeight:400, color: textPri, marginBottom:8 }}>{title}</h2>
+      {sub && <p style={{ fontSize:13, color: textSec, letterSpacing:0.4 }}>{sub}</p>}
+    </div>
+  );
+}
+
+// ── MAIN APP ──────────────────────────────────────────────────────────────────
+export default function App() {
+  const [isDay, setIsDay]   = useState(true);
+  const [lang, setLang]     = useState("ru");
+  const [cart, setCart]     = useState([]);
+  const [showCart, setShowCart] = useState(false);
+  const [tab, setTab]       = useState("all");
+  const [trans, setTrans]   = useState(false);
+  const [cartBump, setCartBump] = useState(false);
+
+  const toggleMode = () => {
+    setTrans(true);
+    setTimeout(() => { setIsDay(d => !d); setTrans(false); }, 350);
+  };
+
+  const addToCart = p => {
+    setCart(c => [...c, p]);
+    setCartBump(true);
+    setTimeout(() => setCartBump(false), 400);
+  };
+
+  const filtered = PRODUCTS.filter(p =>
+    tab === "all" ? true :
+    tab === "day" ? p.day :
+    tab === "night" ? !p.day :
+    p.badge && p.badge !== "Хит" && p.badge !== "NEW"
+  );
+
+  // ── Theme ────────────────────────────────────────────────────────────────────
+  const T = isDay ? {
+    page:    "#FAFAF5",
+    page2:   "#F3EED8",
+    navBg:   "rgba(250,250,245,0.9)",
+    navBd:   "rgba(196,145,58,0.18)",
+    logoC:   "#1A1208",
+    textPri: "#1A1208",
+    textSec: "#7A6030",
+    textMut: "rgba(100,75,20,0.48)",
+    heroBg:  "linear-gradient(155deg,#F4EED6 0%,#EDE5C0 50%,#E8DCB0 100%)",
+    secBg:   "#FAFAF5",
+    secBg2:  "#F5EFD8",
+    featBg:  "#1A1208",
+    footBg:  "#0D0A06",
+    nlBg:    "#EEE8D0",
+    inputBg: "#FAFAF5",
+    divider: "rgba(196,145,58,0.18)",
+    tagBg:   "rgba(196,145,58,0.1)",
+    tagBd:   "rgba(196,145,58,0.28)",
+    tagC:    "#7A5518",
+    modeBg:  "rgba(196,145,58,0.09)",
+    modeBd:  "rgba(196,145,58,0.28)",
+    heroImgO:0.92,
+    heroOvl: "linear-gradient(to top,rgba(244,238,214,0.55) 0%,transparent 55%)",
+  } : {
+    page:    "#09070A",
+    page2:   "#0D0B06",
+    navBg:   "rgba(9,7,10,0.94)",
+    navBd:   "rgba(196,145,58,0.1)",
+    logoC:   "#F2EDE4",
+    textPri: "#F2EDE4",
+    textSec: "#C08828",
+    textMut: "rgba(196,145,58,0.38)",
+    heroBg:  "linear-gradient(155deg,#09070A 0%,#100C04 55%,#1A1208 100%)",
+    secBg:   "#09070A",
+    secBg2:  "#0D0A05",
+    featBg:  "#060404",
+    footBg:  "#040304",
+    nlBg:    "#0D0A05",
+    inputBg: "#13100C",
+    divider: "rgba(196,145,58,0.1)",
+    tagBg:   "rgba(196,145,58,0.07)",
+    tagBd:   "rgba(196,145,58,0.2)",
+    tagC:    GOLD,
+    modeBg:  "rgba(196,145,58,0.07)",
+    modeBd:  "rgba(196,145,58,0.2)",
+    heroImgO:0.6,
+    heroOvl: "linear-gradient(to top,rgba(9,7,10,0.72) 0%,transparent 55%)",
+  };
+
+  const L = {
+    ticker: lang==="ky"
+      ? "✦ БИШКЕК БОЮНЧА 2 000 СОМДОН АКЫСЫЗ ЖЕТКИРҮҮ · ОРИГИНАЛДУУ Dr.Rashel & Estelin · Mbank · O!Pay ✦"
+      : "✦ БЕСПЛАТНАЯ ДОСТАВКА ПО БИШКЕКУ ОТ 2 000 СОМ · ОРИГИНАЛЬНАЯ КОСМЕТИКА · Mbank · O!Pay ✦",
+    navLinks: lang==="ky"
+      ? ["Жүздү күтүү","Макияж","Сыворотка","Акциялар","Бренд жөнүндө"]
+      : ["Уход за лицом","Макияж","Сыворотки","Акции","О бренде"],
+    heroTag:  lang==="ky" ? "✦ Бишкектеги расмий дүкөн" : "✦ Официальный магазин в Бишкеке",
+    heroH1:   lang==="ky" ? <>Терингиздин сыры —<br/><em style={{color:GOLD,fontStyle:"italic"}}>Dr.Rashel</em></> : <>Секрет вашей кожи —<br/><em style={{color:GOLD,fontStyle:"italic"}}>Dr.Rashel</em></>,
+    heroSub:  lang==="ky" ? "Ар бир тери түрүнө текшерилген формулалар. Жүздү күтүүнүн мыкты бренди." : "Проверенные формулы для каждого типа кожи. Премиальный бренд ухода за лицом.",
+    heroCta:  lang==="ky" ? "Каталогду карау" : "Смотреть каталог",
+    heroGhost:lang==="ky" ? "Бренд жөнүндө" : "О бренде",
+    modeBtn:  isDay ? (lang==="ky"?"☾ Түнкү":"☾ Ночной") : (lang==="ky"?"☀ Күндүзгү":"☀ Дневной"),
+    featH:    lang==="ky" ? "Эмне үчүн Dr.Rashel?" : "Почему Dr.Rashel?",
+    catTitle: lang==="ky" ? "Категориялар" : "Категории",
+    catSub:   lang==="ky" ? "Жүздү күтүүнүн толук линиясы" : "Полная линейка ухода за лицом",
+    prodTitle:isDay ? (lang==="ky"?"Күндүзгү каражаттар":"Дневные средства") : (lang==="ky"?"Түнкү каражаттар":"Ночные средства"),
+    prodSub:  isDay ? (lang==="ky"?"Коргоо жана жарыктоо":"Защита и сияние в течение дня") : (lang==="ky"?"Калыбына келүү жана жаңыруу":"Восстановление и обновление ночью"),
+    tabs:     lang==="ky"
+      ? [["all","Бардыгы"],["day","Күндүзгү"],["night","Түнкү"],["sale","Акциялар"]]
+      : [["all","Все"],["day","Дневные"],["night","Ночные"],["sale","Акции"]],
+    brandTitle: lang==="ky" ? "Dr.Rashel жөнүндө" : "О бренде Dr.Rashel",
+    brandSub:   lang==="ky" ? "Сапат — биздин философия" : "Качество — наша философия",
+    brandP1: lang==="ky"
+      ? "Dr.Rashel — активдүү ингредиенттерге негизделген кесипкөй косметика бренди. Ар бир продукт дерматологдор тарабынан текшерилген жана Борбордук Азиянын климатына ылайыкташтырылган."
+      : "Dr.Rashel — профессиональный бренд косметики на основе активных ингредиентов. Каждый продукт прошёл дерматологическое тестирование и адаптирован для климата Центральной Азии.",
+    brandP2: lang==="ky"
+      ? "Биздин Бишкектеги расмий дүкөнүбүздө сиз оригиналдуу Dr.Rashel жана Estelin продуктуларын таба аласыз. Жеткирүү — ошол эле күнү."
+      : "В нашем официальном магазине в Бишкеке вы найдёте оригинальную продукцию Dr.Rashel и Estelin. Доставка — день в день.",
+    nlH:    lang==="ky" ? "Жаңылыктардан кабардар болуңуз" : "Будьте в курсе новинок",
+    nlHem:  lang==="ky" ? "кабардар болуңуз" : "новинок",
+    nlSub:  lang==="ky" ? "Биринчи заказга 10% арзандатуу" : "Подпишитесь — скидка 10% на первый заказ",
+    nlBtn:  lang==="ky" ? "Жазылуу" : "Подписаться",
+    nlPh:   lang==="ky" ? "Email дарегиңиз..." : "Ваш email адрес...",
+    feats:  lang==="ky"
+      ? [["Жеткирүү","2 000 сомдон акысыз"],["Оригинал","Расмий дүкөн"],["Төлөм","Mbank · O!Pay · Карта"],["Кайтаруу","14 күн ичинде"]]
+      : [["Доставка","Бесплатно от 2 000 сом"],["Оригинал","Официальный магазин"],["Оплата","Mbank · O!Pay · Карта"],["Возврат","В течение 14 дней"]],
+    cartTitle: lang==="ky" ? "Себет" : "Корзина",
+    cartEmpty: lang==="ky" ? "Себет бош" : "Корзина пуста",
+    cartTotal: lang==="ky" ? "Жалпы:" : "Итого:",
+    cartBtn:   lang==="ky" ? "Тапшыруу" : "Оформить заказ",
+    footLinks: lang==="ky"
+      ? { cat:["Жүздү күтүү","Макияж","Сыворотка","Дене үчүн","Топтомдор"], help:["Заказ кантип берүү","Жеткирүү жана төлөм","Товарды кайтаруу","Биз жөнүндө"], brands:["Dr.Rashel","Estelin","Жаңылыктар","Акциялар"] }
+      : { cat:["Уход за лицом","Макияж","Сыворотки","Для тела","Наборы"], help:["Как сделать заказ","Доставка и оплата","Возврат товара","О нас"], brands:["Dr.Rashel","Estelin","Новинки","Акции"] },
+    copy: lang==="ky" ? "© 2025 Dr.Rashel Bishkek. Бардык укуктар корголгон." : "© 2025 Dr.Rashel Bishkek. Все права защищены.",
+  };
+
+  const featIcons = [icons.delivery, icons.shield, icons.card, icons.leaf];
+
+  return (
+    <div style={{ background:T.page, minHeight:"100vh", color:T.textPri, transition:"background 0.7s, color 0.7s", opacity:trans?0.15:1, fontFamily:"'Helvetica Neue',Arial,sans-serif" }}>
+
+      {/* TICKER */}
+      <div style={{ background: isDay?"#1A1208":"#060404", padding:"9px 60px", display:"flex", justifyContent:"space-between", alignItems:"center", overflow:"hidden" }}>
+        <span style={{ fontSize:10, color:"rgba(196,145,58,0.55)", letterSpacing:1.8, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{L.ticker}</span>
+        <div style={{ display:"flex", flexShrink:0, marginLeft:20 }}>
+          {[["ru","RU"],["ky","КЫ"]].map(([l,label])=>(
+            <button key={l} onClick={()=>setLang(l)} style={{
+              background: lang===l ? "linear-gradient(135deg,#C4913A,#A07626)" : "none",
+              border:`0.5px solid rgba(196,145,58,${lang===l?0.8:0.25})`,
+              color: lang===l ? "#09070A" : "rgba(196,145,58,0.5)",
+              padding:"4px 13px", fontSize:10, cursor:"pointer",
+              letterSpacing:2, fontFamily:"inherit", fontWeight:lang===l?700:400, transition:"all .2s",
+            }}>{label}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* HEADER */}
+      <header style={{
+        background:T.navBg, backdropFilter:"blur(20px)", WebkitBackdropFilter:"blur(20px)",
+        borderBottom:`0.5px solid ${T.navBd}`, padding:"0 60px", height:72,
+        display:"flex", alignItems:"center", justifyContent:"space-between",
+        position:"sticky", top:0, zIndex:200, transition:"background 0.7s",
+      }}>
+        <div style={{ fontFamily:"Georgia,serif", fontSize:21, color:T.logoC, letterSpacing:2, fontStyle:"italic", transition:"color 0.7s", lineHeight:1 }}>
+          Dr.<span style={{color:GOLD}}>Rashel</span>
+          <span style={{ display:"block", fontSize:9, letterSpacing:4, fontStyle:"normal", color:T.textMut, marginTop:2 }}>BISHKEK OFFICIAL STORE</span>
+        </div>
+        <nav style={{ display:"flex", gap:30 }}>
+          {L.navLinks.map((n,i)=>(
+            <a key={i} href="#" style={{ fontSize:11, letterSpacing:1.8, textTransform:"uppercase", color:i===0?GOLD:T.textSec, textDecoration:"none", fontWeight:i===0?600:400, borderBottom:i===0?`1px solid ${GOLD}`:"1px solid transparent", paddingBottom:2, transition:"color 0.2s, border-color 0.2s" }}
+              onMouseEnter={e=>{e.target.style.color=GOLD;e.target.style.borderColor=GOLD}}
+              onMouseLeave={e=>{e.target.style.color=i===0?GOLD:T.textSec;e.target.style.borderColor=i===0?GOLD:"transparent"}}>{n}</a>
+          ))}
+        </nav>
+        <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+          <button onClick={toggleMode} style={{ display:"flex", alignItems:"center", gap:7, background:T.modeBg, border:`0.5px solid ${T.modeBd}`, borderRadius:20, padding:"7px 15px", cursor:"pointer", color:GOLD, fontSize:11, letterSpacing:1.5, fontFamily:"inherit", fontWeight:500, transition:"all 0.3s" }}>
+            <span style={{display:"flex",color:GOLD}}>{isDay?icons.moon:icons.sun}</span>
+            {L.modeBtn}
+          </button>
+          <button style={{ background:"none", border:"none", color:T.textSec, cursor:"pointer", display:"flex", alignItems:"center", transition:"color 0.2s" }}
+            onMouseEnter={e=>e.currentTarget.style.color=GOLD} onMouseLeave={e=>e.currentTarget.style.color=T.textSec}>{icons.search}</button>
+          <button onClick={()=>setShowCart(s=>!s)} style={{ background:"none", border:"none", cursor:"pointer", position:"relative", display:"flex", alignItems:"center", color:showCart?GOLD:T.textSec, transform:cartBump?"scale(1.3)":"scale(1)", transition:"all 0.3s" }}
+            onMouseEnter={e=>e.currentTarget.style.color=GOLD} onMouseLeave={e=>{if(!showCart)e.currentTarget.style.color=T.textSec}}>
+            {icons.cart}
+            {cart.length>0&&<span style={{ position:"absolute", top:-6, right:-8, background:"linear-gradient(135deg,#C4913A,#A07626)", color:"#09070A", fontSize:9, width:17, height:17, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontWeight:700 }}>{cart.length}</span>}
+          </button>
+        </div>
+      </header>
+
+      {/* CART DRAWER */}
+      {showCart&&(
+        <div style={{ position:"fixed", top:72, right:0, width:360, maxHeight:"80vh", background:isDay?"#FAF8EE":"#13100C", border:`0.5px solid rgba(196,145,58,0.25)`, zIndex:300, overflowY:"auto", boxShadow:isDay?"0 20px 60px rgba(100,80,20,0.15)":"0 20px 60px rgba(0,0,0,0.85)" }}>
+          <div style={{ padding:"20px 24px", borderBottom:`0.5px solid rgba(196,145,58,0.14)`, display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+            <span style={{ fontFamily:"Georgia,serif", fontSize:18, color:T.textPri }}>{L.cartTitle}</span>
+            <button onClick={()=>setShowCart(false)} style={{ background:"none",border:"none",color:T.textSec,cursor:"pointer",fontSize:18 }}>✕</button>
+          </div>
+          {cart.length===0
+            ? <div style={{ padding:44, textAlign:"center", color:T.textMut, fontSize:13 }}>{L.cartEmpty}</div>
+            : <>
+              {cart.map((p,i)=>(
+                <div key={i} style={{ display:"flex", gap:12, padding:"12px 24px", borderBottom:`0.5px solid rgba(196,145,58,0.07)` }}>
+                  <img src={p.img} alt="" style={{ width:50,height:50,objectFit:"cover",borderRadius:8,flexShrink:0 }}/>
+                  <div style={{flex:1}}>
+                    <div style={{fontSize:10,color:T.textMut,marginBottom:2,letterSpacing:1}}>{p.brand}</div>
+                    <div style={{fontSize:13,color:T.textPri,lineHeight:1.3}}>{p.ru}</div>
+                  </div>
+                  <span style={{ fontFamily:"Georgia,serif",fontSize:15,color:GOLD,whiteSpace:"nowrap" }}>{p.price} с</span>
+                </div>
+              ))}
+              <div style={{ padding:"16px 24px", borderTop:`0.5px solid rgba(196,145,58,0.14)` }}>
+                <div style={{ display:"flex",justifyContent:"space-between",marginBottom:16 }}>
+                  <span style={{color:T.textSec,fontSize:13}}>{L.cartTotal}</span>
+                  <span style={{fontFamily:"Georgia,serif",fontSize:18,color:GOLD}}>{cart.reduce((s,p)=>s+p.price,0)} сом</span>
+                </div>
+                <button style={{ width:"100%",padding:"13px 0",background:"linear-gradient(135deg,#C4913A,#A07626)",color:"#09070A",border:"none",borderRadius:8,fontSize:11,letterSpacing:2.5,textTransform:"uppercase",cursor:"pointer",fontWeight:700,fontFamily:"inherit" }}>{L.cartBtn}</button>
+              </div>
+            </>
+          }
+        </div>
+      )}
+
+      {/* HERO */}
+      <section style={{ background:T.heroBg, minHeight:620, display:"flex", alignItems:"center", padding:"80px 60px", position:"relative", overflow:"hidden", transition:"background 0.7s" }}>
+        <div style={{ position:"absolute",top:0,left:0,right:0,bottom:0,pointerEvents:"none",zIndex:0 }}>
+          <div style={{ position:"absolute",top:"20%",right:"9%",width:1,height:"58%",background:`linear-gradient(180deg,transparent,${GOLD}28,transparent)` }}/>
+          <div style={{ position:"absolute",top:"8%",right:"19%",width:1,height:"82%",background:`linear-gradient(180deg,transparent,${GOLD}13,transparent)` }}/>
+          <div style={{ position:"absolute",bottom:0,left:0,right:0,height:"0.5px",background:`linear-gradient(90deg,transparent,${GOLD}38,transparent)` }}/>
+        </div>
+        <div style={{ maxWidth:600, position:"relative", zIndex:1 }}>
+          <div style={{ display:"inline-flex", alignItems:"center", gap:10, background:T.tagBg, border:`0.5px solid ${T.tagBd}`, padding:"7px 18px", marginBottom:28, borderRadius:2 }}>
+            <span style={{ fontSize:9,letterSpacing:3,textTransform:"uppercase",color:T.tagC }}>{L.heroTag}</span>
+          </div>
+          <h1 style={{ fontFamily:"Georgia,serif", fontSize:60, fontWeight:400, color:T.textPri, lineHeight:1.08, marginBottom:20 }}>{L.heroH1}</h1>
+          <div style={{ width:55,height:"0.5px",background:GOLD,marginBottom:24 }}/>
+          <p style={{ fontSize:15,color:T.textSec,lineHeight:1.85,marginBottom:36,maxWidth:470,fontWeight:300 }}>{L.heroSub}</p>
+          <div style={{ display:"flex",gap:16,flexWrap:"wrap" }}>
+            <button style={{ background:"linear-gradient(135deg,#C4913A,#A07626)",color:"#09070A",border:"none",padding:"15px 36px",fontSize:11,letterSpacing:2.5,textTransform:"uppercase",cursor:"pointer",fontWeight:700,fontFamily:"inherit",borderRadius:2,boxShadow:"0 8px 24px rgba(196,145,58,0.32)",transition:"all 0.25s" }}
+              onMouseEnter={e=>{e.target.style.transform="translateY(-2px)";e.target.style.boxShadow="0 14px 32px rgba(196,145,58,0.44)"}}
+              onMouseLeave={e=>{e.target.style.transform="translateY(0)";e.target.style.boxShadow="0 8px 24px rgba(196,145,58,0.32)"}}>{L.heroCta}</button>
+            <button style={{ background:"transparent",color:GOLD,border:`0.5px solid rgba(196,145,58,0.38)`,padding:"15px 36px",fontSize:11,letterSpacing:2.5,textTransform:"uppercase",cursor:"pointer",fontFamily:"inherit",borderRadius:2,transition:"all 0.25s" }}
+              onMouseEnter={e=>{e.target.style.background="rgba(196,145,58,0.08)";e.target.style.borderColor=GOLD}}
+              onMouseLeave={e=>{e.target.style.background="transparent";e.target.style.borderColor="rgba(196,145,58,0.38)"}}>{L.heroGhost}</button>
+          </div>
+        </div>
+        {/* Hero image */}
+        <div style={{ position:"absolute",right:60,top:"50%",transform:"translateY(-50%)",zIndex:1 }}>
+          <div style={{ width:370,height:455,background:isDay?"rgba(196,145,58,0.05)":"rgba(196,145,58,0.03)",border:`0.5px solid rgba(196,145,58,0.2)`,borderRadius:4,overflow:"hidden",position:"relative" }}>
+            <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=85&fit=crop" alt="Dr.Rashel" style={{ width:"100%",height:"100%",objectFit:"cover",opacity:T.heroImgO }}/>
+            <div style={{ position:"absolute",inset:0,background:T.heroOvl }}/>
+            <div style={{ position:"absolute",bottom:22,left:22,background:isDay?"rgba(250,248,238,0.93)":"rgba(13,10,6,0.93)",backdropFilter:"blur(12px)",border:`0.5px solid rgba(196,145,58,0.4)`,padding:"12px 18px",borderRadius:4 }}>
+              <div style={{ fontSize:9,color:`rgba(196,145,58,0.7)`,letterSpacing:2.5,textTransform:"uppercase",marginBottom:3 }}>Dr.Rashel</div>
+              <div style={{ fontFamily:"Georgia,serif",fontSize:14,color:T.textPri }}>Vitamin C Serum</div>
+              <div style={{ fontFamily:"Georgia,serif",fontSize:17,color:GOLD,marginTop:4 }}>890 сом</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* LIQUID GLASS ICONS */}
+      <section style={{ background:T.secBg2, padding:"60px 60px", borderTop:`0.5px solid ${T.divider}`, borderBottom:`0.5px solid ${T.divider}` }}>
+        <div style={{ maxWidth:720, margin:"0 auto", display:"flex", flexDirection:"column", gap:28 }}>
+          {FEATURE_ROWS.map((row,ri)=>(
+            <div key={ri} style={{ display:"grid", gridTemplateColumns:"repeat(5,1fr)", gap:24 }}>
+              {row.map((f,i)=><GlassBtn key={i} icon={f.icon} label={f[lang]} isDay={isDay}/>)}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CATEGORIES */}
+      <section style={{ background:T.secBg, padding:"72px 60px" }}>
+        <SectionHead title={L.catTitle} sub={L.catSub} textPri={T.textPri} textSec={T.textSec} textMut={T.textMut}/>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16, maxWidth:860, margin:"0 auto" }}>
+          {CATS.map((c,i)=><CatCard key={i} cat={c} isDay={isDay} lang={lang}/>)}
+        </div>
+      </section>
+
+      {/* PRODUCTS */}
+      <section style={{ background:T.page2, padding:"72px 60px", borderTop:`0.5px solid ${T.divider}` }}>
+        <SectionHead title={L.prodTitle} sub={L.prodSub} textPri={T.textPri} textSec={T.textSec} textMut={T.textMut}/>
+        <div style={{ display:"flex", justifyContent:"center", marginBottom:44 }}>
+          <div style={{ display:"inline-flex", border:`0.5px solid rgba(196,145,58,0.22)` }}>
+            {L.tabs.map(([k,label])=>(
+              <button key={k} onClick={()=>setTab(k)} style={{ padding:"11px 26px", fontSize:10, letterSpacing:2, textTransform:"uppercase", border:"none", cursor:"pointer", fontFamily:"inherit", background:tab===k?"linear-gradient(135deg,#C4913A,#A07626)":T.secBg, color:tab===k?"#09070A":T.textSec, borderRight:`0.5px solid rgba(196,145,58,0.22)`, transition:"all 0.2s" }}>{label}</button>
+            ))}
+          </div>
+        </div>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:22 }}>
+          {filtered.map(p=><PCard key={p.id} p={p} isDay={isDay} lang={lang} onAdd={addToCart}/>)}
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section style={{ background:T.secBg, padding:"72px 60px", borderTop:`0.5px solid ${T.divider}` }}>
+        <SectionHead title={L.brandTitle} sub={L.brandSub} textPri={T.textPri} textSec={T.textSec} textMut={T.textMut}/>
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:60, maxWidth:1000, margin:"0 auto", alignItems:"center" }}>
+          <div>
+            <p style={{ fontSize:15,color:T.textSec,lineHeight:1.9,marginBottom:20,fontWeight:300 }}>{L.brandP1}</p>
+            <p style={{ fontSize:15,color:T.textSec,lineHeight:1.9,fontWeight:300 }}>{L.brandP2}</p>
+            <div style={{ marginTop:32,display:"flex",gap:36 }}>
+              {[["500+",lang==="ky"?"Товар":"Товаров"],["2",lang==="ky"?"Бренд":"Бренда"],["1 день",lang==="ky"?"Жеткирүү":"Доставка"]].map(([n,l])=>(
+                <div key={n} style={{textAlign:"center"}}>
+                  <div style={{fontFamily:"Georgia,serif",fontSize:28,color:GOLD,marginBottom:4}}>{n}</div>
+                  <div style={{fontSize:10,letterSpacing:2,textTransform:"uppercase",color:T.textMut}}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ aspectRatio:"4/3",borderRadius:4,overflow:"hidden",border:`0.5px solid rgba(196,145,58,0.2)`,position:"relative" }}>
+            <img src="https://images.unsplash.com/photo-1612817288484-6f916006741a?w=800&q=85&fit=crop" alt="" style={{ width:"100%",height:"100%",objectFit:"cover",opacity:T.heroImgO }}/>
+            <div style={{ position:"absolute",inset:0,background:T.heroOvl }}/>
+          </div>
+        </div>
+      </section>
+
+      {/* FEATURES */}
+      <div style={{ background:T.featBg, display:"grid", gridTemplateColumns:"repeat(4,1fr)", borderTop:`0.5px solid rgba(196,145,58,0.14)` }}>
+        {L.feats.map(([h,p],i)=>(
+          <div key={i} style={{ padding:"36px 26px",textAlign:"center",borderRight:i<3?`0.5px solid rgba(196,145,58,0.09)`:"none" }}>
+            <div style={{ color:GOLD,display:"flex",justifyContent:"center",marginBottom:14,filter:"drop-shadow(0 0 8px rgba(196,145,58,0.32))" }}>{featIcons[i]}</div>
+            <div style={{ fontFamily:"Georgia,serif",fontSize:16,color:"#F2EDE4",marginBottom:6,fontWeight:400 }}>{h}</div>
+            <div style={{ fontSize:11,color:"rgba(196,145,58,0.5)",lineHeight:1.6,letterSpacing:0.3 }}>{p}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* NEWSLETTER */}
+      <section style={{ background:T.nlBg, padding:"80px 60px", textAlign:"center", borderTop:`0.5px solid ${T.divider}` }}>
+        <div style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:14,marginBottom:16 }}>
+          <div style={{ width:36,height:"0.5px",background:`${GOLD}55` }}/>
+          <span style={{ fontSize:9,letterSpacing:3.5,color:T.textMut,textTransform:"uppercase" }}>Newsletter</span>
+          <div style={{ width:36,height:"0.5px",background:`${GOLD}55` }}/>
+        </div>
+        <h2 style={{ fontFamily:"Georgia,serif",fontSize:36,fontWeight:400,color:T.textPri,marginBottom:10 }}>
+          {lang==="ky" ? <>Жаңылыктардан <em style={{color:GOLD,fontStyle:"italic"}}>кабардар болуңуз</em></> : <>Будьте в курсе <em style={{color:GOLD,fontStyle:"italic"}}>новинок</em></>}
+        </h2>
+        <p style={{ color:T.textSec,fontSize:14,marginBottom:30,fontWeight:300 }}>{L.nlSub}</p>
+        <div style={{ display:"flex",maxWidth:420,margin:"0 auto",border:`0.5px solid rgba(196,145,58,0.4)` }}>
+          <input type="email" placeholder={L.nlPh} style={{ flex:1,padding:"14px 18px",background:T.inputBg,border:"none",fontSize:13,fontFamily:"inherit",color:T.textPri,outline:"none" }}/>
+          <button style={{ padding:"14px 22px",background:"linear-gradient(135deg,#C4913A,#A07626)",border:"none",color:"#09070A",fontSize:10,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:"inherit",fontWeight:700,whiteSpace:"nowrap" }}>{L.nlBtn}</button>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer style={{ background:T.footBg, padding:"56px 60px 28px", borderTop:`0.5px solid rgba(196,145,58,0.1)` }}>
+        <div style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr 1fr", gap:48, marginBottom:44 }}>
+          <div>
+            <div style={{ fontFamily:"Georgia,serif",fontSize:21,color:"#F2EDE4",letterSpacing:2,fontStyle:"italic",marginBottom:14,lineHeight:1 }}>
+              Dr.<span style={{color:GOLD}}>Rashel</span>
+              <span style={{ display:"block",fontSize:9,letterSpacing:4,fontStyle:"normal",color:"rgba(196,145,58,0.35)",marginTop:3 }}>BISHKEK OFFICIAL STORE</span>
+            </div>
+            <p style={{ fontSize:13,color:"rgba(196,145,58,0.42)",lineHeight:1.8,marginBottom:5 }}>{lang==="ky"?"Dr.Rashel жана Estelin оригиналдуу косметикасынын интернет-дүкөнү.":"Интернет-магазин оригинальной косметики Dr.Rashel и Estelin."}</p>
+            <p style={{ fontSize:11,color:"rgba(196,145,58,0.22)",fontStyle:"italic",marginBottom:18,lineHeight:1.7 }}>{lang==="ky"?"Official store of Dr.Rashel and Estelin cosmetics":"Official store of Dr.Rashel and Estelin cosmetics"}</p>
+            <div style={{ fontSize:13,lineHeight:2.2 }}>
+              <div><a href="tel:+996700000000" style={{ color:"#F2EDE4",textDecoration:"none" }}>+996 700 000 000</a></div>
+              <div><a href="mailto:info@drrashel.kg" style={{ color:"#F2EDE4",textDecoration:"none" }}>info@drrashel.kg</a></div>
+              <div style={{ color:"rgba(196,145,58,0.42)",fontSize:12 }}>Бишкек, ул. Киевская 77</div>
+            </div>
+          </div>
+          {[[lang==="ky"?"Каталог":"Каталог","Каталог",L.footLinks.cat],[lang==="ky"?"Жардам":"Помощь","Жардам",L.footLinks.help],[lang==="ky"?"Брендтер":"Бренды","Брендтер",L.footLinks.brands]].map(([h,ky,links])=>(
+            <div key={h}>
+              <h4 style={{ fontSize:10,letterSpacing:2.5,textTransform:"uppercase",color:"#F2EDE4",marginBottom:5,fontWeight:500 }}>{h}</h4>
+              <div style={{ fontSize:10,color:`rgba(196,145,58,0.38)`,fontStyle:"italic",marginBottom:14 }}>{ky}</div>
+              {links.map(l=>(
+                <a key={l} href="#" style={{ display:"block",color:"rgba(196,145,58,0.42)",textDecoration:"none",fontSize:13,marginBottom:9,transition:"color 0.2s" }}
+                  onMouseEnter={e=>e.target.style.color="#F2EDE4"} onMouseLeave={e=>e.target.style.color="rgba(196,145,58,0.42)"}>{l}</a>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div style={{ borderTop:`0.5px solid rgba(196,145,58,0.09)`,paddingTop:22,display:"flex",justifyContent:"space-between",fontSize:11,alignItems:"center",flexWrap:"wrap",gap:8 }}>
+          <span style={{ color:"rgba(196,145,58,0.25)" }}>{L.copy}</span>
+          <div>
+            {[lang==="ky"?"Расмий сунуш":"Публичная оферта",lang==="ky"?"Купуялык":"Конфиденциальность"].map(l=>(
+              <a key={l} href="#" style={{ color:"rgba(196,145,58,0.22)",textDecoration:"none",marginLeft:20,transition:"color 0.2s" }}
+                onMouseEnter={e=>e.target.style.color="rgba(196,145,58,0.6)"} onMouseLeave={e=>e.target.style.color="rgba(196,145,58,0.22)"}>{l}</a>
+            ))}
+          </div>
+        </div>
+      </footer>
+
+      {/* WHATSAPP */}
+      <a href="https://wa.me/996700000000" target="_blank" style={{ position:"fixed",bottom:28,right:28,width:54,height:54,borderRadius:"50%",background:"linear-gradient(135deg,#25D366,#128C4A)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:26,textDecoration:"none",zIndex:400,boxShadow:"0 4px 24px rgba(37,211,102,0.42)",transition:"transform 0.2s" }}
+        onMouseEnter={e=>e.currentTarget.style.transform="scale(1.12)"} onMouseLeave={e=>e.currentTarget.style.transform="scale(1)"}>💬</a>
+
+      <style>{`* { box-sizing: border-box; margin: 0; padding: 0; } ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: rgba(196,145,58,0.3); border-radius: 2px; }`}</style>
+    </div>
+  );
+}
